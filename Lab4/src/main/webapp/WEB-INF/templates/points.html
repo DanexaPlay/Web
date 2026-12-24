@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Лыба Данил P3210 Вариант 34543</h1>
+        </header>
+
+        <canvas id="graph" width="600" height="600"></canvas>
+
+        <div class="values">
+            <form id="point-form" method="get" th:action="@{/check}">
+
+                <div class="xValue">
+                    <button type="button" data-x="-2">-2</button>
+                    <button type="button" data-x="-1.5">-1.5</button>
+                    <button type="button" data-x="-1">-1</button>
+                    <button type="button" data-x="-0.5">-0.5</button>
+                    <button type="button" data-x="0">0</button>
+                    <button type="button" data-x="0.5">0.5</button>
+                    <button type="button" data-x="1">1</button>
+                    <button type="button" data-x="1.5">1.5</button>
+                    <button type="button" data-x="2">2</button>
+
+                    <input type="hidden" name="x" id="x">
+                    <p>Выберите X</p>
+                </div>
+
+                <div class="yValue">
+                    <input type="text" id="y" name="y" placeholder="Выберите Y" required>
+                </div>
+
+                <div class="rValue">
+                    <button type="button" data-r="1">1</button>
+                    <button type="button" data-r="1.5">1.5</button>
+                    <button type="button" data-r="2">2</button>
+                    <button type="button" data-r="2.5">2.5</button>
+                    <button type="button" data-r="3">3</button>
+
+                    <input type="hidden" name="r" id="r">
+                    <p>Выберите R</p>
+                </div>
+
+                <button type="submit">Проверить</button>
+            </form>
+        </div>
+
+        <p class="error-message" th:if="${error != null}" th:text="${error}">
+        </p>
+
+        <div class="table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>X</th>
+                        <th>Y</th>
+                        <th>R</th>
+                        <th>Результат</th>
+                        <th>Дата и время</th>
+                        <th>Время выполнения</th>
+                    </tr>
+                </thead>
+
+                <tbody id="results-body">
+
+                    <tr th:if="${history == null or history.isEmpty()}">
+                        <td colspan="6">История проверок пуста</td>
+                    </tr>
+
+                    <tr th:each="point : ${history}">
+                        <td th:text="${point.x}"></td>
+                        <td th:text="${point.y}"></td>
+                        <td th:text="${point.r}"></td>
+
+                        <td th:text="${point.hit
+                            ? 'Попадание'
+                            : 'Промах'}">
+                        </td>
+
+                        <td>
+                            <time th:attr="data-timestamp=${point.timestamp}">
+                            </time>
+                        </td>
+
+                        <td>
+                            <span th:text="${#numbers.formatDecimal(
+                                point.executionTime, 1, 3, 'POINT')}">
+                            </span> мс
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <a th:href="@{/}" class="back-link">
+            Вернуться к статистике
+        </a>
+    </div>
+
+    <script th:src="@{/js/lab4.js}"></script>
+</body>
+</html>

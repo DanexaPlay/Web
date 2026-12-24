@@ -1,0 +1,210 @@
+header {
+    color: black;
+    font-family: monospace;
+    font-size: 20px;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+#point-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+input, select {
+    margin: 5px;
+}
+
+input[type="radio"] {
+    width: 20px;
+    height: 20px;
+}
+
+#y, #R {
+    width: 200px;
+    height: 40px;
+    padding: 5px;
+}
+
+.container > canvas {
+    width: 100%;
+    max-width: 600px;
+}
+
+.xValue, .rValue {
+    text-align: center;
+}
+
+.xValue button[data-x],
+.rValue button[data-r] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    padding: 3px;
+    margin: 3px;
+    color: black;
+    font: inherit;
+    cursor: pointer;
+}
+
+.xValue button[data-x]::before,
+.rValue button[data-r]::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border: 1px solid gray;
+    border-radius: 50%;
+    background-color: white;
+}
+
+.xValue button.selected::before,
+.rValue button.selected::before {
+    background-color: #0075ff;
+    border-color: #0075ff;
+    box-shadow: inset 0 0 0 4px white;
+}
+
+.table {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table table {
+    border-collapse: collapse;
+    font-family: monospace;
+    text-align: center;
+}
+
+.table th, .table td {
+    border: 1px solid black;
+    padding: 10px 15px;
+}
+
+.back-link {
+    font-family: monospace;
+    font-size: 16px;
+    color: black;
+    text-decoration: underline;
+    margin-top: 15px;
+}
+
+.back-link:hover {
+    color: gray;
+}
+
+.error-message {
+    color: red;
+    font-family: monospace;
+}
+
+.statistics-page {
+    max-width: 700px;
+    margin: 40px auto;
+    padding: 20px;
+    font-family: monospace;
+    text-align: center;
+}
+
+.statistics-page h1 {
+    font-size: 24px;
+    margin-bottom: 25px;
+}
+
+.statistics-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.stat-card {
+    flex: 1;
+    min-width: 150px;
+    border: 1px solid black;
+    padding: 15px;
+}
+
+.stat-card h2 {
+    font-size: 16px;
+    font-weight: normal;
+    margin: 0 0 10px;
+}
+
+.stat-card span {
+    display: block;
+    font-size: 24px;
+    font-weight: bold;
+    color: black;
+}
+
+.last-clear {
+    margin: 25px 0;
+}
+
+.last-clear h2 {
+    font-size: 16px;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.navigation-button {
+    color: black;
+    font-size: 14px;
+    text-decoration: underline;
+}
+
+.navigation-button:hover {
+    color: gray;
+}
+
+#clear-button {
+    padding: 5px 10px;
+    font-family: monospace;
+    font-size: 14px;
+    border: 1px solid gray;
+    border-radius: 2px;
+    background-color: #efefef;
+    color: black;
+    cursor: pointer;
+}
+
+#clear-button:hover {
+    background-color: #dddddd;
+}
+
+#clear-dialog {
+    font-family: monospace;
+    border: 1px solid black;
+    padding: 25px;
+    text-align: center;
+}
+
+#clear-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+#clear-dialog button {
+    margin: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+}

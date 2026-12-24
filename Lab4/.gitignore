@@ -1,0 +1,6 @@
+target/
+*.war
+*.class
+*.log
+notes.txt
+.env

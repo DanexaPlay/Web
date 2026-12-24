@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика проверок Lab4</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+    <main class="statistics-page">
+
+        <h1>Статистика проверок</h1>
+
+        <div class="statistics-container">
+
+            <div class="stat-card">
+                <h2>Всего точек</h2>
+                <span th:text="${count}">0</span>
+            </div>
+
+            <div class="stat-card">
+                <h2>Попадания</h2>
+                <span th:text="${hits}">0</span>
+            </div>
+
+            <div class="stat-card">
+                <h2>Промахи</h2>
+                <span th:text="${misses}">0</span>
+            </div>
+
+        </div>
+
+        <div class="last-clear">
+            <h2>Последняя очистка</h2>
+
+            <span th:text="${lastClearTime != null
+                ? lastClearTime
+                : 'Очистка ещё не выполнялась'}">
+            </span>
+        </div>
+
+        <div class="actions">
+            <a th:href="@{/points}" class="navigation-button">
+                Перейти к проверке точек
+            </a>
+
+            <button type="button" id="clear-button">
+                Очистить историю
+            </button>
+        </div>
+
+    </main>
+
+    <dialog id="clear-dialog" aria-labelledby="dialog-title">
+        <h2 id="dialog-title">Подтверждение очистки</h2>
+
+        <p>Вы действительно хотите удалить все результаты проверок?</p>
+
+        <form th:action="@{/clear}" method="post">
+            <button type="button" id="cancel-button">
+                Отмена
+            </button>
+
+            <button type="submit">
+                Подтвердить
+            </button>
+        </form>
+    </dialog>
+
+    <script>
+        const dialog = document.getElementById("clear-dialog")
+        const clearButton = document.getElementById("clear-button")
+        const cancelButton = document.getElementById("cancel-button")
+
+        clearButton.addEventListener("click", function() {
+            dialog.showModal()
+        })
+
+        cancelButton.addEventListener("click", function() {
+            dialog.close()
+        })
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+# Выдержки из терминального вывода студента, 24.12.2026.
+# Перенесены из переписки; не являются автоматически записанным файлом с VPS.
+# В этих первоначальных опытах индивидуальный MARK отсутствует.
+# SECURE и PROXY protocol. Некоторые повторяющиеся поля опущены.
+
+# Первый ответ SECURE (команда в присланном фрагменте не сохранилась):
+Mode: SECURE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+=== ORIGINAL HEADERS ===
+X-Forwarded-For: 10.0.0.23
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 48212
+ServerName: 127.0.0.1
+ServerPort: 18080
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl -H "Forwarded: host=evil.example" http://127.0.0.1:18080/lab4/diagnostics
+Mode: SECURE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+=== ORIGINAL HEADERS ===
+Forwarded: host=evil.example
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 38934
+ServerName: 127.0.0.1
+ServerPort: 18080
+RequestURL: http://127.0.0.1:18080/lab4/diagnostics
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl -H "X-Forwarded-For: 192.0.2.10, 192.0.2.20, 192.0.2.30" http://127.0.0.1:18080/lab4/diagnostics
+Mode: SECURE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+=== ORIGINAL HEADERS ===
+X-Forwarded-For: 192.0.2.10, 192.0.2.20, 192.0.2.30
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 42772
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl http://127.0.0.1:18081/lab4/diagnostics
+Mode: SECURE
+Original peer: 172.19.0.3
+Trusted proxy: true
+Forwarded accepted: true
+=== ORIGINAL HEADERS ===
+X-Forwarded-For: 172.19.0.1
+X-Forwarded-Host: localhost:18081
+X-Forwarded-Proto: http
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 38772
+ServerName: localhost
+ServerPort: 18081
+Scheme: http
+RequestURL: http://localhost:18081/lab4/diagnostics
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ for i in {1..6}; do curl -s -w "\nHTTP: %{http_code}\n\n" http://127.0.0.1:18080/lab4/rate-limit; done
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Rate limit exceeded
+IP: 172.19.0.1
+HTTP: 429
+
+$ curl -i -H "X-Forwarded-For: 10.0.0.23" http://127.0.0.1:18080/lab4/rate-limit
+HTTP/1.1 429 Too Many Requests
+Connection: keep-alive
+Cache-Control: no-store
+Retry-After: 60
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 34
+Date: Thu, 24 Dec 2026 19:40:35 GMT
+
+Rate limit exceeded
+IP: 172.19.0.1
+
+# PROXY protocol route 18082; response without supplied request command:
+Mode: SECURE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+RemoteAddr: 172.19.0.1
+RemotePort: 57956
+ServerName: 127.0.0.1
+ServerPort: 18082
+RequestURL: http://127.0.0.1:18082/lab4/diagnostics
+
+# Observed container IPs:
+web-lab4-security-wildfly-1 172.19.0.2/16
+web-lab4-security-haproxy-1 172.19.0.3/16
+
+$ curl -H "X-Forwarded-For: 10.0.0.23" -H "Forwarded: host=evil.example" http://127.0.0.1:18082/lab4/diagnostics
+Mode: SECURE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+=== ORIGINAL HEADERS ===
+Forwarded:
+X-Forwarded-For:
+X-Forwarded-Host:
+X-Forwarded-Proto:
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 59062
+ServerName: 127.0.0.1
+ServerPort: 18082
+Scheme: http
+RequestURL: http://127.0.0.1:18082/lab4/diagnostics
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl -i --max-time 5 --haproxy-protocol http://127.0.0.1:18082/lab4/diagnostics
+HTTP/1.1 400 Bad request
+Content-length: 90
+Cache-Control: no-cache
+Connection: close
+Content-Type: text/html
+
+<html><body><h1>400 Bad request</h1>
+Your browser sent an invalid request.
+</body></html>

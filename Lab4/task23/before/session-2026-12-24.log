@@ -1,0 +1,121 @@
+# Выдержки из терминального вывода студента, 24.12.2026.
+# Перенесены из переписки; не являются автоматически записанным файлом с VPS.
+# В этих первоначальных опытах индивидуальный MARK отсутствует.
+# BASELINE, DEMO. Некоторые повторяющиеся поля вывода опущены.
+
+$ curl http://127.0.0.1:18080/lab4/diagnostics
+Mode: BASELINE
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: false
+RemoteAddr: 172.19.0.1
+RemotePort: 58516
+ServerName: 127.0.0.1
+ServerPort: 18080
+RequestURL: http://127.0.0.1:18080/lab4/diagnostics
+
+$ curl http://127.0.0.1:18081/lab4/diagnostics
+Mode: BASELINE
+Original peer: 172.19.0.3
+Trusted proxy: false
+Forwarded accepted: false
+X-Forwarded-For: 172.19.0.1
+X-Forwarded-Host: localhost:18081
+X-Forwarded-Proto: http
+RemoteAddr: 172.19.0.3
+RemotePort: 51110
+ServerName: 127.0.0.1
+ServerPort: 18081
+
+$ curl http://127.0.0.1:18080/lab4/diagnostics
+Mode: DEMO
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: true
+RemoteAddr: 172.19.0.1
+RemotePort: 47378
+ServerName: 127.0.0.1
+ServerPort: 18080
+
+$ curl -H "X-Forwarded-For: 10.0.0.23" http://127.0.0.1:18080/lab4/diagnostics
+Mode: DEMO
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: true
+=== ORIGINAL HEADERS ===
+X-Forwarded-For: 10.0.0.23
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 10.0.0.23
+RemotePort: 51530
+ServerName: 127.0.0.1
+ServerPort: 18080
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl -H "Forwarded: host=evil.example" http://127.0.0.1:18080/lab4/diagnostics
+Mode: DEMO
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: true
+=== ORIGINAL HEADERS ===
+Forwarded: host=evil.example
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 172.19.0.1
+RemotePort: 33266
+ServerName: evil.example
+ServerPort: 80
+Scheme: http
+RequestURL: http://evil.example/lab4/diagnostics
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ curl -H "X-Forwarded-For: 192.0.2.10, 192.0.2.20, 192.0.2.30" http://127.0.0.1:18080/lab4/diagnostics
+Mode: DEMO
+Original peer: 172.19.0.1
+Trusted proxy: false
+Forwarded accepted: true
+=== ORIGINAL HEADERS ===
+X-Forwarded-For: 192.0.2.10, 192.0.2.20, 192.0.2.30
+=== EFFECTIVE REQUEST ===
+RemoteAddr: 192.0.2.10
+RemotePort: 50456
+=== REMAINING HEADERS ===
+Forwarded: null
+X-Forwarded-For: null
+
+$ for i in {1..6}; do curl -s -w "\nHTTP: %{http_code}\n\n" http://127.0.0.1:18080/lab4/rate-limit; done
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Request accepted
+IP: 172.19.0.1
+HTTP: 200
+
+Rate limit exceeded
+IP: 172.19.0.1
+HTTP: 429
+
+$ curl -i -H "X-Forwarded-For: 10.0.0.23" http://127.0.0.1:18080/lab4/rate-limit
+HTTP/1.1 200 OK
+Connection: keep-alive
+Cache-Control: no-store
+Content-Type: text/plain;charset=UTF-8
+Content-Length: 30
+Date: Thu, 24 Dec 2026 19:37:06 GMT
+
+Request accepted
